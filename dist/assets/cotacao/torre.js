@@ -46,7 +46,7 @@ function joinedSvg(group, config, maxHeight, optionsFor){
   if(j===0)continue;
   const prev=group[j-1], p=profile(prev), q=profile(i);
   const x1=(j-1)*dx+p.right,x2=j*dx+q.left, a=h(prev), b=h(i);
-  if(a>0&&a===b){
+  if(a>0&&a===b&&config.linkPlatforms(prev)){
    const y=256-a*scale;
    svg.append(create('polygon',{points:`${x1},${y} ${x2},${y} ${x2+q.depth},${y-12} ${x1+p.depth},${y-12}`,fill:'#d57443',stroke:'#813617','stroke-width':1.5,'data-connection':'illustrated'}));
   }else{
@@ -87,13 +87,13 @@ window.renderQuoteTower=function(root,config){
    if(group.length>2){art.tabIndex=0;art.setAttribute('role','region');art.setAttribute('aria-label','Imagem das torres unidas, com rolagem lateral se necessário');}
    art.append(joinedSvg(group,config,tallest,optionsFor));unit.append(art);
    unit.append(el('p','tower-dimensions',config.groupDimensions(group)),
-    el('p','tower-config',config.groupPanels(group.length)+' plataformas extras de ligação'));
+    el('p','tower-config',config.groupPlatforms(group)));
    const items=el('ul','tower-tags');
    for(const i of group){
     const li=el('li','',null);li.append(el('strong',null,'Torre '+(i+1)),el('span',null,config.details(i)));items.append(li);
    }
    unit.append(items);
-   if(group.some((i,j)=>j>0&&(!Number(config.height(i))||Number(config.height(i))!==Number(config.height(group[j-1])))))unit.append(el('p','tower-note','A linha tracejada indica uma união solicitada. A posição da plataforma será confirmada no projeto.'));
+   if(group.some((i,j)=>j>0&&(!config.linkPlatforms(group[j-1])||!Number(config.height(i))||Number(config.height(i))!==Number(config.height(group[j-1])))))unit.append(el('p','tower-note','A linha tracejada indica uma união solicitada. A posição da plataforma será confirmada no projeto.'));
    list.append(unit);continue;
   }
   const i=group[0];

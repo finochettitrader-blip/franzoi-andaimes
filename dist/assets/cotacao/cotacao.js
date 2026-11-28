@@ -13,7 +13,13 @@ const pieceCount = height => measureOK(height) && height ? 2*Number(height) : 0;
 const pieceText = height => pieceCount(height) ? pieceCount(height)+' peças da estrutura' : 'Peças da estrutura a confirmar';
 const deckCount = width => width==='1' ? 3 : width==='1.5' ? 4 : 0;
 const estimate = (id,text) => '<p id="'+id+'" class="hint" aria-live="polite">'+text+'</p>';
-const linkPlatforms = n => 4*n;
+const linkPlatforms = i => widthAt(i)===widthAt(i+1)?deckCount(widthAt(i)):0;
+const linkTally = indices => indices.reduce((t,i)=>{const n=linkPlatforms(i);t.count+=n;if(!n)t.pending++;return t;},{count:0,pending:0});
+const pendingGaps = n => n+(n===1?' vão a confirmar':' vãos a confirmar');
+const groupPlatforms = g => {
+ const {count,pending}=linkTally(g.slice(0,-1));
+ return (count?count+' plataformas extras de ligação':'Plataformas de ligação')+(pending?' · '+pendingGaps(pending):'');
+};
 const meter = n => n ? Number(n).toLocaleString('pt-BR')+' m' : 'a definir';
 function connectedGroups(){
  const selected=new Set(data.unir==='sim'?data.ligacoes:[]);
@@ -29,7 +35,9 @@ function connectedDimensions(group){
  const sameHeight=heights.every(h=>h&&+h===+heights[0]);
  const height=sameHeight?meter(heights[0]):heights.every(h=>!h)?'a definir':heights.map(meter).join(' / ');
  const width=widthsGroup.every(w=>w===widthsGroup[0])?widths[widthsGroup[0]]:widthsGroup.map(w=>widths[w]).join(' / ');
- const length=widthsGroup.every(w=>w==='1.5')?((2*group.length-1)*1.5).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' m':'a confirmar';
+ const sameWidth=widthsGroup.every(w=>w===widthsGroup[0]);
+ const moduleSize=Number(widthsGroup[0]);
+ const length=sameWidth&&moduleSize?((2*group.length-1)*moduleSize).toLocaleString('pt-BR',{minimumFractionDigits:moduleSize===1?0:2})+' m':'a confirmar';
  return 'Altura: '+height+' · Comprimento: '+length+' · Largura: '+width;
 }
 const pairText = i => 'Torres '+(i+1)+' e '+(i+2);
@@ -71,7 +79,7 @@ function render(focus=true) {
    checked('unir',data.unir);
    const extra=$('ligacoes'), all=Array.from({length:+data.torres-1},(_,i)=>i);
    const update=()=>{
-    extra.innerHTML=selection('unir')==='sim'?'<p class="hint">Marque os vãos que você quer ligar. São 4 plataformas extras por ligação. '+linkNote+'</p><div class="choices">'+all.map(i=>'<label><input type="checkbox" value="'+i+'">'+pairText(i)+'</label>').join('')+'</div>':'';
+    extra.innerHTML=selection('unir')==='sim'?'<p class="hint">Marque os vãos que você quer ligar. São 3 plataformas extras entre torres de 1 m e 4 entre torres de 1,50 m. Entre larguras diferentes, a equipe confirma a ligação. '+linkNote+'</p><div class="choices">'+all.map(i=>'<label><input type="checkbox" value="'+i+'">'+pairText(i)+'</label>').join('')+'</div>':'';
     for(const el of extra.querySelectorAll('input'))el.checked=(data.unir==='sim'?data.ligacoes:all).includes(Number(el.value));
    };
    for(const el of box.querySelectorAll('input[name="unir"]'))el.addEventListener('change',update,{signal});
@@ -134,9 +142,9 @@ function pieces(){
  }
  if(['sim','algumas','avaliar'].includes(data.acessorios.guarda))out.push(['Guarda-corpo','Quantidade a confirmar']);
  if(data.unir==='sim'){
-  const extra=linkPlatforms(data.ligacoes.length);
-  out.push(['Plataformas de ligação',extra]);
-  if(decks)out.push([data.acessorios.plataformas==='avaliar'?'Total parcial de plataformas':'Total de plataformas (topo + ligação)',decks+extra]);
+  const {count,pending}=linkTally(data.ligacoes);
+  out.push(['Plataformas de ligação',pending?(count?count+' + ':'')+pendingGaps(pending):count]);
+  if(decks)out.push([pending||data.acessorios.plataformas==='avaliar'?'Total parcial de plataformas':'Total de plataformas (topo + ligação)',decks+count]);
  }
  return out;
 }
@@ -151,7 +159,7 @@ function visual(target){
   if(assigned(data,'guarda',i))parts.push('Guarda-corpo');
   return parts.join(' · ');
  };
- window.renderQuoteTower(root,{count:+data.torres,height:heightAt,width:i=>widths[widthAt(i)],items:labels,choices:data.acessorios,assignments:data.atribuicoes,groups:connectedGroups(),groupDimensions:connectedDimensions,groupPanels:n=>linkPlatforms(n-1),details,linkNote});
+ window.renderQuoteTower(root,{count:+data.torres,height:heightAt,width:i=>widths[widthAt(i)],items:labels,choices:data.acessorios,assignments:data.atribuicoes,groups:connectedGroups(),groupDimensions:connectedDimensions,groupPlatforms,linkPlatforms,details,linkNote});
 
 }
 function review(){
