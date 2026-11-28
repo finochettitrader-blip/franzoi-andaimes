@@ -17,7 +17,7 @@ const checked = (name, value) => { for(const e of $('question').querySelectorAll
 function announce(show,focus=true) { for(const k of ['wizard','review']) $(k).hidden=k!==show; $('progress').value=show==='wizard'?step+1:total; $('step-position').textContent=show==='wizard'?'Etapa '+(step+1)+' de '+total+' · '+steps[step]:'Último passo · Revisão'; if(focus) ($(show==='wizard'?'question-title':show+'-title'))?.focus(); }
 function render(focus=true) {
  const box=$('question'), signal=renewSignal();$('error').hidden=true;$('back').hidden=step===0;$('next').textContent=step===total-1?'Revisar pedido':'Continuar';
- if(step===0){box.innerHTML=title('De quantas torres você precisa?')+line('torres','Quantidade de torres','type="number" min="1" max="30" inputmode="numeric" placeholder="Ex.: 2"');field('torres',data.torres);}
+ if(step===0){box.innerHTML=title('De quantas torres você precisa?','Obs. Torre é a estrutura montada.')+line('torres','Quantidade de torres','type="number" min="1" max="30" inputmode="numeric" placeholder="Ex.: 2"');field('torres',data.torres);}
  if(step===1){
    if(+data.torres===1){box.innerHTML=title('Qual a altura da torre?','A altura sobe de 1 em 1 metro. Se ainda não souber, deixe em branco.')+heightField('altura','Altura em metros');field('altura',data.altura);}
    else{
