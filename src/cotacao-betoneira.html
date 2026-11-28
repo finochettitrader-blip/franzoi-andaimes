@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="__ROBOTS__"><meta name="referrer" content="no-referrer"><link rel="canonical" href="__CANONICAL__"><meta name="description" content="Solicite uma cotação de betoneira com a Franzói Andaimes."><title>Cotação de betoneira | Franzói Andaimes</title><link rel="icon" href="/assets/favicon-trabalhador-96.png"><link rel="stylesheet" href="/assets/cotacao/style.css"><script src="/assets/cotacao/betoneira.js" defer></script></head>
+<body><header><a href="/" aria-label="Franzói Andaimes: início"><img src="/assets/franzoi-logo-horizontal-aprovada.png" alt="Franzói Andaimes"></a><span>Locação de equipamentos</span></header>
+<main>
+<section id="quote">
+ <a class="return" href="/equipamentos/maquinas-equipamentos/#betoneira">Voltar ao catálogo</a>
+ <p class="kicker">PEDIDO DE COTAÇÃO</p><h1>Betoneira</h1><p class="intro">Conte o que sua obra precisa. Nossa equipe responde pelo WhatsApp com a cotação.</p><noscript><p>Ative o JavaScript para usar o formulário ou <a href="__CONTACT__">fale com a equipe pelo WhatsApp</a>.</p></noscript>
+ <div id="progress-wrap"><p id="step-position"></p><progress id="progress" aria-label="Progresso da cotação" max="3"></progress></div>
+ <form id="wizard" hidden novalidate>
+  <section data-step aria-labelledby="question-1">
+   <h2 id="question-1" tabindex="-1">Qual tamanho de betoneira você vai precisar?</h2>
+   <fieldset><legend>Capacidade</legend><div class="choices" style="display:grid">
+    <label><input type="radio" name="modelo" value="150" required><span><strong>Pequena · 150 litros</strong><br>Mais lenta, para serviços pequenos.</span></label>
+    <label><input type="radio" name="modelo" value="250" required><span><strong>Média · 250 litros</strong><br>Rápida, para serviços médios. Meio traço.</span></label>
+    <label><input type="radio" name="modelo" value="400" required><span><strong>Grande · 400 litros</strong><br>Para serviços grandes. Um traço.</span></label>
+   </div></fieldset>
+  </section>
+  <section data-step hidden aria-labelledby="question-2">
+   <h2 id="question-2" tabindex="-1">Por quantos dias e onde será a entrega?</h2>
+   <label for="dias">Dias de locação</label><input id="dias" type="number" min="1" max="3650" step="1" inputmode="numeric" placeholder="Ex.: 7" required>
+   <div class="twocol"><label for="cidade">Cidade<input id="cidade" type="text" maxlength="80" autocomplete="address-level2" placeholder="Ex.: Brusque" required></label><label for="bairro">Bairro<input id="bairro" type="text" maxlength="80" placeholder="Ex.: Centro" required></label></div>
+  </section>
+  <section data-step hidden aria-labelledby="question-3">
+   <h2 id="question-3" tabindex="-1">Qual é o seu WhatsApp?</h2><p class="hint">A equipe usará esse número para responder sobre a cotação.</p>
+   <label for="whatsapp">WhatsApp com DDD</label><input id="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" placeholder="(47) 9XXXX-XXXX" required>
+  </section>
+  <p id="error" role="alert" hidden></p>
+  <div class="buttons"><button type="button" class="secondary" id="back">Voltar</button><button type="submit" class="primary" id="next">Continuar</button></div>
+ </form>
+ <section id="review" hidden aria-labelledby="review-title"><h2 id="review-title" tabindex="-1">Revise seu pedido</h2><p>Confira os dados. Ao abrir o WhatsApp, toque em <strong>Enviar</strong> para que nossa equipe receba o pedido e responda com a cotação.</p><div class="quote-split"><div><dl id="summary"></dl></div><div><figure class="tower-card"><figcaption class="tower-cap">Betoneira do catálogo</figcaption><img src="/assets/equipment-preview/08.png" width="192" height="168" alt="Foto de referência da betoneira do catálogo" style="max-width:100%;height:auto"><p class="tower-note">Foto de referência. O modelo da capacidade escolhida será confirmado pela equipe.</p></figure></div></div><div class="buttons"><button type="button" class="secondary" id="edit">Editar respostas</button><a class="primary" id="send-quote" data-destination="__CONTACT__" target="_blank" rel="noopener noreferrer">Abrir WhatsApp com o pedido</a></div></section>
+</section>
+<aside>O site não salva suas respostas. Ao abrir o WhatsApp, os dados preenchem a mensagem; a equipe só a recebe depois que você toca em Enviar. A configuração e a disponibilidade serão confirmadas na cotação.</aside>
+</main><footer>Franzói Andaimes • Você sempre bem equipado!</footer></body></html>
