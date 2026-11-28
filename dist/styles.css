@@ -262,6 +262,9 @@ body[data-page="home"] .social-heading h2{font-size:1.6rem}
 .portfolio #bomba-de-agua-submersa .equipment-photo{filter:url(#equipment-photo-sharpen)}
 
 /* Cotação: apenas no cartão de andaime tubular. */
-.equipment-photo-quote{display:flex;height:100%;width:100%;align-items:center;justify-content:center}
+.equipment-photo-quote{display:flex;height:100%;width:100%;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.portfolio .equipment-photo-quote .equipment-photo{max-height:calc(100% - 31px);min-height:0}
+.equipment-photo-quote-hint{display:inline-flex;align-items:center;justify-content:center;min-height:25px;padding:2px 9px;border:1px solid #e8b59c;border-radius:999px;background:#fff2e9;color:#783216;font-size:.75rem;font-weight:700;line-height:1.2;text-align:center}
+.equipment-photo-quote:hover .equipment-photo-quote-hint,.equipment-photo-quote:focus-visible .equipment-photo-quote-hint{background:#783216;color:#fff}
 .equipment-photo-quote:focus-visible .equipment-photo{outline:3px solid #a33b12;outline-offset:3px}
 .equipment-quote-link{display:inline-flex;margin-top:.65rem}
