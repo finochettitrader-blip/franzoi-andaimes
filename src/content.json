@@ -332,6 +332,20 @@
       "category": "andaimes-acessorios"
     },
     {
+      "id": "balancim-individual",
+      "name": "Balancim individual",
+      "mobileOrder": 17,
+      "description": "Plataforma suspensa para trabalhos em fachadas. Consulte nossa equipe sobre disponibilidade e condições de locação.",
+      "image": {
+        "src": "assets/equipment-preview/balancim-individual.webp",
+        "alt": "Balancim individual com plataforma metálica e mecanismos manuais amarelos",
+        "width": 1083,
+        "height": 770
+      },
+      "enabled": true,
+      "category": "andaimes-acessorios"
+    },
+    {
       "id": "venda-de-andaimes",
       "name": "Venda de andaimes",
       "description": "Converse com a equipe sobre as opções de andaimes para venda.",

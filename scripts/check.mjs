@@ -40,7 +40,7 @@ assert(html.includes('Ver todos os equipamentos'));
 assert(html.includes('href="/equipamentos/"'));
 assert(html.includes('href="/equipamentos/todos/">Ver todos os equipamentos'));
 assert(equipmentHtml.includes('href="/"'));
-assert.equal((equipmentHtml.match(/class="equipment-row"/g) || []).length, 16);
+assert.equal((equipmentHtml.match(/class="equipment-row"/g) || []).length, 17);
 assert.equal((equipmentHtml.match(/class="equipment-category-anchor"/g) || []).length, 4);
 for(const group of c.equipmentGroups) assert(equipmentHtml.includes('id="' + group.id + '"'));
 for(const item of c.equipment.filter(e => e.enabled)) {
@@ -131,5 +131,15 @@ for (const [route, markup] of pages) {
  if (expected) {
   assert(vibratorCards[0][0].includes('src="/' + vibrator.image.src + '"'));
   assert(vibratorCards[0][0].includes('alt="' + vibrator.image.alt + '"'));
+ }
+}
+
+for (const [route, markup] of pages) {
+ const card = cardsFor(markup).find(([,id]) => id === 'balancim-individual');
+ const expected = ['/equipamentos/', '/equipamentos/todos/'].includes(route);
+ assert.equal(Boolean(card), expected);
+ if (card) {
+  assert(card[0].includes('Balancim individual'));
+  assert(card[0].includes('/assets/equipment-preview/balancim-individual.webp'));
  }
 }
