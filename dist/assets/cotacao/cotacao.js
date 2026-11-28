@@ -66,7 +66,7 @@ function render(focus=true) {
    }
  }
  if(step===2){
-   const one=+data.torres===1, options=one?widths:{...widths,variadas:'Larguras diferentes'};
+   const one=+data.torres===1, options=widths;
    box.innerHTML=title(one?'Qual é a largura da torre?':'Qual é a largura das torres?','Escolha 1 m ou 1,50 m.')+'<fieldset><legend>Largura</legend>'+radio('largura',options)+'</fieldset><div id="larguras"></div>'+estimate('largura-pecas','');
    checked('largura',data.largura);
    const update=()=>{const wrap=$('larguras');wrap.innerHTML=selection('largura')==='variadas'?Array.from({length:+data.torres},(_,i)=>widthField('largura-'+i,'Torre '+(i+1)+' · largura')).join(''):'';data.larguras.forEach((v,i)=>{if($('largura-'+i))field('largura-'+i,v);});};
@@ -79,7 +79,7 @@ function render(focus=true) {
    checked('unir',data.unir);
    const extra=$('ligacoes'), all=Array.from({length:+data.torres-1},(_,i)=>i);
    const update=()=>{
-    extra.innerHTML=selection('unir')==='sim'?'<p class="hint">Marque os vãos que você quer ligar. São 3 plataformas extras entre torres de 1 m e 4 entre torres de 1,50 m. Entre larguras diferentes, a equipe confirma a ligação. '+linkNote+'</p><div class="choices">'+all.map(i=>'<label><input type="checkbox" value="'+i+'">'+pairText(i)+'</label>').join('')+'</div>':'';
+    extra.innerHTML=selection('unir')==='sim'?'<p class="hint">Marque os vãos que você quer ligar. São 3 plataformas extras entre torres de 1 m e 4 entre torres de 1,50 m. '+linkNote+'</p><div class="choices">'+all.map(i=>'<label><input type="checkbox" value="'+i+'">'+pairText(i)+'</label>').join('')+'</div>':'';
     for(const el of extra.querySelectorAll('input'))el.checked=(data.unir==='sim'?data.ligacoes:all).includes(Number(el.value));
    };
    for(const el of box.querySelectorAll('input[name="unir"]'))el.addEventListener('change',update,{signal});
