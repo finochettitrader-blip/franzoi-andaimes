@@ -13,8 +13,27 @@ const pieceCount = height => measureOK(height) && height ? 2*Number(height) : 0;
 const pieceText = height => pieceCount(height) ? pieceCount(height)+' peças da estrutura' : 'Peças da estrutura a confirmar';
 const deckCount = width => width==='1' ? 3 : width==='1.5' ? 4 : 0;
 const estimate = (id,text) => '<p id="'+id+'" class="hint" aria-live="polite">'+text+'</p>';
+const linkPlatforms = n => 4*n;
+const meter = n => n ? Number(n).toLocaleString('pt-BR')+' m' : 'a definir';
+function connectedGroups(){
+ const selected=new Set(data.unir==='sim'?data.ligacoes:[]);
+ const groups=[];
+ for(let i=0;i<+data.torres;i++){
+  if(i>0&&selected.has(i-1))groups.at(-1).push(i);
+  else groups.push([i]);
+ }
+ return groups;
+}
+function connectedDimensions(group){
+ const heights=group.map(heightAt), widthsGroup=group.map(widthAt);
+ const sameHeight=heights.every(h=>h&&+h===+heights[0]);
+ const height=sameHeight?meter(heights[0]):heights.every(h=>!h)?'a definir':heights.map(meter).join(' / ');
+ const width=widthsGroup.every(w=>w===widthsGroup[0])?widths[widthsGroup[0]]:widthsGroup.map(w=>widths[w]).join(' / ');
+ const length=widthsGroup.every(w=>w==='1.5')?((2*group.length-1)*1.5).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' m':'a confirmar';
+ return 'Altura: '+height+' · Comprimento: '+length+' · Largura: '+width;
+}
 const pairText = i => 'Torres '+(i+1)+' e '+(i+2);
-const linkNote = 'A interligação exige projeto de montagem por profissional legalmente habilitado. A equipe confirma a viabilidade e as peças de ligação.';
+const linkNote = 'A interligação exige projeto de montagem por profissional legalmente habilitado. A equipe confirma a viabilidade da configuração solicitada.';
 const assigned = (v,k,i) => v.acessorios[k]==='sim'||(v.acessorios[k]==='algumas'&&(v.atribuicoes[k]||[]).includes(i));
 const heightAt = (i) => data.alturaModo==='avaliar'?'':data.alturaModo==='separada'?data.alturas[i]:data.altura;
 const widthAt = (i) => data.largura==='variadas'?data.larguras[i]:data.largura;
@@ -52,7 +71,7 @@ function render(focus=true) {
    checked('unir',data.unir);
    const extra=$('ligacoes'), all=Array.from({length:+data.torres-1},(_,i)=>i);
    const update=()=>{
-    extra.innerHTML=selection('unir')==='sim'?'<p class="hint">Marque os vãos que você quer ligar. '+linkNote+'</p><div class="choices">'+all.map(i=>'<label><input type="checkbox" value="'+i+'">'+pairText(i)+'</label>').join('')+'</div>':'';
+    extra.innerHTML=selection('unir')==='sim'?'<p class="hint">Marque os vãos que você quer ligar. São 4 plataformas extras por ligação. '+linkNote+'</p><div class="choices">'+all.map(i=>'<label><input type="checkbox" value="'+i+'">'+pairText(i)+'</label>').join('')+'</div>':'';
     for(const el of extra.querySelectorAll('input'))el.checked=(data.unir==='sim'?data.ligacoes:all).includes(Number(el.value));
    };
    for(const el of box.querySelectorAll('input[name="unir"]'))el.addEventListener('change',update,{signal});
@@ -95,7 +114,7 @@ function store(v){if(step===0&&+v.torres!==+data.torres){data.alturaModo='';data
 function rows(){
  const m=v=>v?String(v).replace('.',',')+' m':'A confirmar';
  const h=data.alturaModo==='avaliar'?'A confirmar':data.alturaModo==='separada'?data.alturas.map((a,i)=>'Torre '+(i+1)+': '+m(a)).join(' · '):m(data.altura);
- return [['Equipamento','Andaime tubular'],['Torres',data.torres],['Altura',h],['Largura',data.largura==='variadas'?data.larguras.map((x,i)=>'Torre '+(i+1)+': '+widths[x]).join(' · '):widths[data.largura]],...Object.entries(labels).map(([k,l])=>[l,data.acessorios[k]==='algumas'?'Sim: '+data.atribuicoes[k].map(i=>'torre '+(i+1)).join(', '):data.acessorios[k]==='sim'&&+data.torres>1?'Sim, em todas as torres':accessoryChoice[data.acessorios[k]]]),...(data.unir?[['Interligação com plataformas',data.unir==='sim'?data.ligacoes.map(pairText).join(' · '):'Não']]:[]),['Locação',data.dias+(+data.dias===1?' dia':' dias')],['Entrega',data.bairro+', '+data.cidade],['WhatsApp',data.whatsapp]];
+ return [['Equipamento','Andaime tubular'],['Torres',data.torres],['Altura',h],['Largura',data.largura==='variadas'?data.larguras.map((x,i)=>'Torre '+(i+1)+': '+widths[x]).join(' · '):widths[data.largura]],...Object.entries(labels).map(([k,l])=>[l,data.acessorios[k]==='algumas'?'Sim: '+data.atribuicoes[k].map(i=>'torre '+(i+1)).join(', '):data.acessorios[k]==='sim'&&+data.torres>1?'Sim, em todas as torres':accessoryChoice[data.acessorios[k]]]),...(data.unir?[['Interligação com plataformas',data.unir==='sim'?data.ligacoes.map(pairText).join(' · '):'Não']]:[]),...connectedGroups().filter(g=>g.length>1).map(g=>['Torres '+(g[0]+1)+' a '+(g.at(-1)+1),connectedDimensions(g)]),['Locação',data.dias+(+data.dias===1?' dia':' dias')],['Entrega',data.bairro+', '+data.cidade],['WhatsApp',data.whatsapp]];
 }
 function pieces(){
  const totals={1:0,1.5:0}, missing=[];
@@ -114,31 +133,26 @@ function pieces(){
   else if(data.acessorios[k]==='avaliar')out.push([name,'A confirmar']);
  }
  if(['sim','algumas','avaliar'].includes(data.acessorios.guarda))out.push(['Guarda-corpo','Quantidade a confirmar']);
- if(data.unir==='sim')out.push(['Plataformas de ligação','A confirmar para '+data.ligacoes.length+(data.ligacoes.length===1?' vão':' vãos')]);
+ if(data.unir==='sim'){
+  const extra=linkPlatforms(data.ligacoes.length);
+  out.push(['Plataformas de ligação',extra]);
+  if(decks)out.push([data.acessorios.plataformas==='avaliar'?'Total parcial de plataformas':'Total de plataformas (topo + ligação)',decks+extra]);
+ }
  return out;
 }
 const element = (tag,content,cls) => {const e=document.createElement(tag);e.textContent=content;if(cls)e.className=cls;return e;};
 function visual(target){
  const root=$(target);
- window.renderQuoteTower(root,{count:+data.torres,height:heightAt,width:i=>widths[widthAt(i)],items:labels,choices:data.acessorios,assignments:data.atribuicoes});
- root.querySelectorAll('.tower-dimensions').forEach((el,i)=>{
-  const details=[pieceText(heightAt(i))];
-  if(assigned(data,'plataformas',i))details.push(deckCount(widthAt(i))+' plataformas no topo');
-  if(assigned(data,'rodas',i))details.push('4 rodas');
-  if(assigned(data,'base',i))details.push('4 bases ajustáveis');
-  el.after(element('p',details.join(' · '),'tower-config'));
- });
- if(data.unir==='sim'){
-  const group=element('section','','tower-card');group.id='ligacoes-revisao';
-  group.append(element('h3','Ligações solicitadas','tower-cap'));
-  const list=element('ul','','tower-tags');
-  for(const i of data.ligacoes){
-   const line=element('li','','pending');
-   line.append(element('strong','Torre '+(i+1)+' ↔ Torre '+(i+2)),element('span','Ligação a avaliar'));
-   list.append(line);
-  }
-  group.append(list,element('p',linkNote,'tower-note'));root.prepend(group);
- }
+ const details=i=>{
+  const parts=[pieceText(heightAt(i))];
+  if(assigned(data,'plataformas',i))parts.push(deckCount(widthAt(i))+' plataformas no topo');
+  if(assigned(data,'rodas',i))parts.push('4 rodas');
+  if(assigned(data,'base',i))parts.push('4 bases ajustáveis');
+  if(assigned(data,'guarda',i))parts.push('Guarda-corpo');
+  return parts.join(' · ');
+ };
+ window.renderQuoteTower(root,{count:+data.torres,height:heightAt,width:i=>widths[widthAt(i)],items:labels,choices:data.acessorios,assignments:data.atribuicoes,groups:connectedGroups(),groupDimensions:connectedDimensions,groupPanels:n=>linkPlatforms(n-1),details,linkNote});
+
 }
 function review(){
  const e=$('summary'), details=rows(), inventory=pieces();

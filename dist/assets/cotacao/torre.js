@@ -32,6 +32,42 @@ function towerSvg(h,w,opts,maxHeight){
  }
  return svg;
 }
+// Illustrative composition only, not an installation drawing.
+function joinedSvg(group, config, maxHeight, optionsFor){
+ const svg=document.createElementNS(svgNS,'svg');
+ const create=(tag,attrs,value)=>{const el=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(value)el.textContent=value;return el;};
+ const dx=133, width=138+dx*(group.length-1);
+ for(const [k,v] of Object.entries({viewBox:'0 0 '+width+' 286',width,height:286,role:'img',class:'tower-joined-image','aria-label':'Ilustração de torres interligadas por plataformas','data-towers':group.length}))svg.setAttribute(k,v);
+ if(group.length>2)svg.style.minWidth=(75*group.length)+'px';
+ const h=i=>Number(config.height(i))||0;
+ const scale=Math.min(40,182/maxHeight);
+ const profile=i=>{const w=config.width(i)==='1,50 m'?60:40;return{left:57-w/2,right:57+w/2,depth:w*.32};};
+ for(const [j,i] of group.entries()){
+  if(j===0)continue;
+  const prev=group[j-1], p=profile(prev), q=profile(i);
+  const x1=(j-1)*dx+p.right,x2=j*dx+q.left, a=h(prev), b=h(i);
+  if(a>0&&a===b){
+   const y=256-a*scale;
+   svg.append(create('polygon',{points:`${x1},${y} ${x2},${y} ${x2+q.depth},${y-12} ${x1+p.depth},${y-12}`,fill:'#d57443',stroke:'#813617','stroke-width':1.5,'data-connection':'illustrated'}));
+  }else{
+   const y=33;
+   svg.append(create('line',{x1:(j-1)*dx+60,y1:y,x2:j*dx+60,y2:y,stroke:'#a22e07','stroke-width':2,'stroke-dasharray':'5 4','data-connection':'pending'}));
+  }
+ }
+ for(const [j,i] of group.entries()){
+  const x=j*dx;
+  if(h(i)){
+   const tower=towerSvg(h(i),config.width(i),optionsFor(i),maxHeight);
+   for(const [k,v] of Object.entries({x,y:0,width:138,height:286,'aria-hidden':true}))tower.setAttribute(k,v);
+   svg.append(tower);
+  }else{
+   svg.append(create('rect',{x:x+23,y:95,width:70,height:160,rx:7,fill:'#f6f8f5',stroke:'#87928c','stroke-dasharray':'5 4'}));
+   svg.append(create('text',{x:x+58,y:178,'text-anchor':'middle','font-size':11,fill:'#424b45'},'Altura a definir'));
+  }
+  svg.append(create('text',{x:x+60,y:18,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#252522'},'Torre '+(i+1)));
+ }
+ return svg;
+}
 window.renderQuoteTower=function(root,config){
  const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;};
  const card=el('figure','tower-card');root.replaceChildren(card);
@@ -40,7 +76,27 @@ window.renderQuoteTower=function(root,config){
  let dual=false;
  const assigned=(key,i)=>config.choices[key]==='sim'||(config.choices[key]==='algumas'&&(config.assignments[key]||[]).includes(i));
  const tallest=Math.max(1,...Array.from({length:config.count},(_,i)=>Number(config.height(i))||0));
- for(let i=0;i<config.count;i++){
+ const optionsFor=i=>({base:assigned('base',i),wheels:!assigned('base',i)&&assigned('rodas',i),deck:assigned('plataformas',i),rail:assigned('guarda',i)});
+ const groups=config.groups||Array.from({length:config.count},(_,i)=>[i]);
+ if(config.count>1&&groups.length===1)list.classList.remove('multiple');
+ for(const group of groups){
+  if(group.length>1){
+   const unit=el('section','tower-unit tower-linked');
+   unit.append(el('h3',null,'Torres '+(group[0]+1)+' a '+(group.at(-1)+1)+' unidas'));
+   const art=el('div','tower-linked-art');
+   if(group.length>2){art.tabIndex=0;art.setAttribute('role','region');art.setAttribute('aria-label','Imagem das torres unidas, com rolagem lateral se necessário');}
+   art.append(joinedSvg(group,config,tallest,optionsFor));unit.append(art);
+   unit.append(el('p','tower-dimensions',config.groupDimensions(group)),
+    el('p','tower-config',config.groupPanels(group.length)+' plataformas extras de ligação'));
+   const items=el('ul','tower-tags');
+   for(const i of group){
+    const li=el('li','',null);li.append(el('strong',null,'Torre '+(i+1)),el('span',null,config.details(i)));items.append(li);
+   }
+   unit.append(items);
+   if(group.some((i,j)=>j>0&&(!Number(config.height(i))||Number(config.height(i))!==Number(config.height(group[j-1])))))unit.append(el('p','tower-note','A linha tracejada indica uma união solicitada. A posição da plataforma será confirmada no projeto.'));
+   list.append(unit);continue;
+  }
+  const i=group[0];
   const h=Number(config.height(i)),w=config.width(i),base=assigned('base',i),wheels=assigned('rodas',i);
   const both=base&&wheels;dual||=both;
   const item=el('section','tower-unit');item.append(el('h3',null,'Torre '+(i+1)),el('p','tower-dimensions',(h?h+' m':'Altura a confirmar')+' × '+w));
@@ -48,10 +104,11 @@ window.renderQuoteTower=function(root,config){
   if(h){const options={base,wheels:!base&&wheels,deck:assigned('plataformas',i),rail:assigned('guarda',i)};picture.append(towerSvg(h,w,options,tallest));if(both){const toggle=el('button','tower-toggle','Ver com rodas');toggle.type='button';let baseMode=true;toggle.addEventListener('click',()=>{baseMode=!baseMode;picture.replaceChildren(towerSvg(h,w,{...options,base:baseMode,wheels:!baseMode},tallest));toggle.textContent=baseMode?'Ver com rodas':'Ver com base ajustável';});item.append(picture,toggle);}else item.append(picture);}
   else{picture.append(el('p','tower-empty','Sem imagem: altura não informada.'));item.append(picture);}
   const labels=Object.entries(config.items).filter(([key])=>assigned(key,i)).map(([,name])=>name);
-  item.append(el('p','tower-config',labels.length?labels.join(' · '):'Sem acessórios confirmados'));
+  item.append(el('p','tower-config',config.details?config.details(i):labels.length?labels.join(' · '):'Sem acessórios confirmados'));
   if(both)item.append(el('p','tower-note','Duas opções de apoio solicitadas. A equipe confirma a compatibilidade.'));
   list.append(item);
  }
+ if(groups.some(g=>g.length>1))card.append(el('p','tower-note',config.linkNote));
  const pending=Object.values(config.choices).includes('avaliar');
  card.append(el('p','tower-note','Simulação baseada no modelo do catálogo. Não é foto da montagem nem projeto técnico. Omitir um acessório no pedido não significa que ele seja dispensável na obra.'+(pending?' Acessórios a confirmar não aparecem montados.':'')+(dual?' Bases e rodas não são exibidas juntas no mesmo apoio.':'')));
  const ref=el('details','tower-reference'), sum=el('summary',null,'Ver foto original do catálogo (outra configuração)'), photo=el('img');photo.src='/assets/equipment-preview/01.png';photo.alt='Foto do andaime tubular no catálogo Franzói Andaimes';photo.width=118;photo.height=160;ref.append(sum,photo);card.append(ref);
