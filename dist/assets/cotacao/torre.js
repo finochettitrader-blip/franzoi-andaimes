@@ -88,11 +88,6 @@ window.renderQuoteTower=function(root,config){
    art.append(joinedSvg(group,config,tallest,optionsFor));unit.append(art);
    unit.append(el('p','tower-dimensions',config.groupDimensions(group)),
     el('p','tower-config',config.groupPlatforms(group)));
-   const items=el('ul','tower-tags');
-   for(const i of group){
-    const li=el('li','',null);li.append(el('strong',null,'Torre '+(i+1)),el('span',null,config.details(i)));items.append(li);
-   }
-   unit.append(items);
    if(group.some((i,j)=>j>0&&(!config.linkPlatforms(group[j-1])||!Number(config.height(i))||Number(config.height(i))!==Number(config.height(group[j-1])))))unit.append(el('p','tower-note','A linha tracejada indica uma união solicitada. A posição da plataforma será confirmada no projeto.'));
    list.append(unit);continue;
   }
