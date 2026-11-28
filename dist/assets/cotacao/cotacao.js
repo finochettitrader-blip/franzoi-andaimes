@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const total = 6, steps = ['Torres','Altura','Largura','Acessórios','Locação e entrega','Contato'];
 const labels = {rodas:'Rodas', base:'Base ajustável', plataformas:'Plataformas no topo', guarda:'Guarda-corpo'};
-const accessoryChoice = {sim:'Sim', nao:'Não', algumas:'Apenas algumas torres', avaliar:'Não sei, a equipe pode avaliar'};
+const accessoryChoice = {sim:'Sim', nao:'Não', algumas:'Apenas algumas torres'};
 const initial = () => ({torres:'',alturaModo:'',altura:'',alturas:[],largura:'',larguras:[],acessorios:{},unir:'',ligacoes:[],atribuicoes:{},dias:'',bairro:'',cidade:'',whatsapp:''});
 let data = initial(), step = 0;
 const title = (value, hint='') => '<h2 id="question-title" tabindex="-1">'+value+'</h2>'+(hint?'<p class="hint">'+hint+'</p>':'');
