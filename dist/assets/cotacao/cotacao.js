@@ -74,7 +74,7 @@ function render(focus=true) {
    box.addEventListener('change',ev=>{if(ev.target.name==='largura')update();else if(ev.target.id.startsWith('largura-'))data.larguras[Number(ev.target.id.slice(8))]=ev.target.value;updateEstimate();},{signal});update();updateEstimate();
  }
  if(step===3){const choices={...accessoryChoice};if(+data.torres<2)delete choices.algumas;
-  box.innerHTML=title('Quais acessórios você precisa?','A equipe confirma os itens adequados antes de montar a cotação.')+Object.entries(labels).map(([k,v])=>'<fieldset><legend>'+v+'</legend>'+radio(k,choices)+'<div id="extras-'+k+'"></div></fieldset>').join('')+(+data.torres>1?'<fieldset><legend>Quer unir as torres com plataformas?</legend>'+radio('unir',{sim:'Sim',nao:'Não'})+'<div id="ligacoes"></div></fieldset>':'');
+  box.innerHTML=title('Quais acessórios você precisa?','A equipe confirma os itens adequados antes de montar a cotação.')+Object.entries(labels).map(([k,v])=>'<fieldset><legend>'+v+'</legend>'+radio(k,choices)+'<div id="extras-'+k+'"></div></fieldset>').join('')+(+data.torres>1?'<fieldset aria-describedby="unir-obs"><legend>Quer unir as torres com plataformas?</legend><p id="unir-obs" class="hint">Obs.: Você pode aumentar o comprimento unindo as torres com mais plataformas.</p>'+radio('unir',{sim:'Sim',nao:'Não'})+'<div id="ligacoes"></div></fieldset>':'');
   if(+data.torres>1){
    checked('unir',data.unir);
    const extra=$('ligacoes'), all=Array.from({length:+data.torres-1},(_,i)=>i);
