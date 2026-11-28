@@ -34,6 +34,7 @@ const equipmentSymbol = id => {
 const responsiveText = (desktop, mobile) => mobile ? `<span class="desktop-copy">${escape(desktop)}</span><span class="mobile-copy">${escape(mobile)}</span>` : escape(desktop);
 // A primeira quebra vale em todas as telas; as seguintes só no mobile.
 const heroTitle = text => text.split('\n').map((line, index) => `${index === 0 ? '' : index === 1 ? '<br>' : ' <br class="hero-mobile-break">'}<span class="hero-title-line">${escape(line)}</span>`).join('');
+const quotePath = 'equipamentos/cotacao-andaime/';
 const external = 'target="_blank" rel="noopener noreferrer"';
 const brand = c => `<span class="catalog-brand"><img src="assets/franzoi-logo-horizontal-aprovada.png" width="1938" height="811" alt="${escape(c.name)}"></span>`;
 const illustration = (c, lazy = false) => `<div class="approved-brand-art"><img src="assets/franzoi-logo-horizontal-aprovada.png" width="1938" height="811" alt="${escape(c.name)}" ${lazy ? 'loading="lazy" decoding="async"' : 'fetchpriority="high"'}></div>`;
@@ -60,10 +61,11 @@ export function render(c, { socialExists = false, year = new Date().getFullYear(
   const navItems = [...c.navigation];
   if (c.gallery.length) navItems.splice(navItems.length - 1, 0, { label: 'Galeria', target: 'galeria' });
   const nav = navItems.map(item => `<a href="${item.target === 'equipamentos' ? '/equipamentos/' : homeLink(escape(item.target))}"${portfolio && item.target === 'equipamentos' ? ' aria-current="page"' : ''}>${escape(item.label)}</a>`).join('');
+  const photoQuoteLink = (item, image) => hasPhone && item.id === 'andaimes-tubulares' ? `<a class="equipment-photo-quote" href="/${quotePath}" aria-label="Solicitar cotação de andaime tubular">${image}</a>` : image;
   const equipmentCards = items => items.map((item, i) => `<article class="equipment-row" id="${escape(item.id)}" data-mobile-order="${escape(item.mobileOrder || i + 1)}"${item.textOnly ? ' data-text-only="true"' : ''}>
     ${items.find(candidate => candidate.category === item.category) === item ? `<span class="equipment-category-anchor" id="${escape(item.category)}" aria-hidden="true"></span>` : ''}
-    ${item.textOnly ? '' : `<div class="equipment-media">${items.find(candidate => !candidate.textOnly && candidate.image?.sharpen && (!candidate.image.previewOnly || !publicationAuthorized)) === item ? '<svg class="equipment-image-filter" width="0" height="0" aria-hidden="true" focusable="false"><defs><filter id="equipment-photo-sharpen" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -.06 0 -.06 1.24 -.06 0 -.06 0" divisor="1" edgeMode="duplicate" preserveAlpha="true"/></filter></defs></svg>' : ''}${item.image && (!item.image.previewOnly || !publicationAuthorized) ? `${item.id === 'guincho-de-coluna' ? '<span class="guincho-photo-frame">' : ''}<img class="equipment-photo" src="${escape(item.image.src)}" alt="${escape(item.image.alt)}" width="${item.image.width}" height="${item.image.height}" loading="lazy" decoding="async">${item.id === 'guincho-de-coluna' ? '</span>' : ''}` : `<div class="equipment-placeholder" aria-label="Foto de ${escape(item.name)} ainda não disponível"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4 6h4l2-2h4l2 2h4v14H4Z"/><circle cx="12" cy="12" r="4"/></svg><span>Foto em breve</span></div>`}</div>`}
-    <div class="equipment-copy">${item.category ? `<span class="equipment-category">${escape(c.equipmentGroups.find(group => group.id === item.category)?.name || item.category)}</span>` : ''}<h3>${responsiveText(item.name, item.mobileName)}</h3><p>${responsiveText(item.description, item.mobileDescription)}</p>${item.quoteOnly ? '<span class="equipment-quote-status">Sob consulta</span>' : ''}</div>
+    ${item.textOnly ? '' : `<div class="equipment-media">${items.find(candidate => !candidate.textOnly && candidate.image?.sharpen && (!candidate.image.previewOnly || !publicationAuthorized)) === item ? '<svg class="equipment-image-filter" width="0" height="0" aria-hidden="true" focusable="false"><defs><filter id="equipment-photo-sharpen" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -.06 0 -.06 1.24 -.06 0 -.06 0" divisor="1" edgeMode="duplicate" preserveAlpha="true"/></filter></defs></svg>' : ''}${item.image && (!item.image.previewOnly || !publicationAuthorized) ? `${item.id === 'guincho-de-coluna' ? '<span class="guincho-photo-frame">' : ''}${photoQuoteLink(item, `<img class="equipment-photo" src="${escape(item.image.src)}" alt="${escape(item.image.alt)}" width="${item.image.width}" height="${item.image.height}" loading="lazy" decoding="async">`)}${item.id === 'guincho-de-coluna' ? '</span>' : ''}` : `<div class="equipment-placeholder" aria-label="Foto de ${escape(item.name)} ainda não disponível"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4 6h4l2-2h4l2 2h4v14H4Z"/><circle cx="12" cy="12" r="4"/></svg><span>Foto em breve</span></div>`}</div>`}
+    <div class="equipment-copy">${item.category ? `<span class="equipment-category">${escape(c.equipmentGroups.find(group => group.id === item.category)?.name || item.category)}</span>` : ''}<h3>${responsiveText(item.name, item.mobileName)}</h3><p>${responsiveText(item.description, item.mobileDescription)}</p>${item.quoteOnly ? '<span class="equipment-quote-status">Sob consulta</span>' : ''}${hasPhone && item.id === 'andaimes-tubulares' ? `<a class="text-link equipment-quote-link" href="/${quotePath}">Solicitar cotação ${icon('diagonal')}</a>` : ''}</div>
 
   </article>`).join('');
   const catalogItems = c.equipmentGroups.flatMap(group => c.equipment.filter(item => item.enabled && item.category === group.id && (category === 'todos' || group.id === category)));
@@ -147,6 +149,14 @@ async function build() {
   for (const category of [...c.equipmentGroups.slice(1).map(group => group.id), 'todos']) {
     await mkdir(path.join(out, 'equipamentos', category), {recursive:true});
     await writeFile(path.join(out, 'equipamentos', category, 'index.html'), render(c, {socialExists, publicationAuthorized:production, page:'equipment', category}));
+  }
+  if (validPhone(c.whatsapp)) {
+    const quote = await readFile(path.join(root, 'src/cotacao.html'), 'utf8');
+    await mkdir(path.join(out, quotePath), { recursive: true });
+    await writeFile(path.join(out, quotePath, 'index.html'), quote
+      .replace('__ROBOTS__', c.preview ? 'noindex, nofollow, noarchive' : 'index, follow')
+      .replace('__CANONICAL__', escape(new URL(quotePath, c.domain).href))
+      .replaceAll('__CONTACT__', url(contactUrl(c))));
   }
   const sitemapPath = path.join(out, 'sitemap.xml');
   await writeFile(path.join(out, 'robots.txt'), c.preview ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nSitemap: ${new URL('sitemap.xml', c.domain).href}\n`);

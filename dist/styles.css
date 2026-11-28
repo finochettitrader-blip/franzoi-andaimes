@@ -260,3 +260,8 @@ body[data-page="home"] .social-heading h2{font-size:1.6rem}
 /* Bomba: moldura branca e nitidez leve, mantendo toda a fotografia. */
 .portfolio #bomba-de-agua-submersa .equipment-media{background:#fff;padding:10px}
 .portfolio #bomba-de-agua-submersa .equipment-photo{filter:url(#equipment-photo-sharpen)}
+
+/* Cotação: apenas no cartão de andaime tubular. */
+.equipment-photo-quote{display:flex;height:100%;width:100%;align-items:center;justify-content:center}
+.equipment-photo-quote:focus-visible .equipment-photo{outline:3px solid #a33b12;outline-offset:3px}
+.equipment-quote-link{display:inline-flex;margin-top:.65rem}
