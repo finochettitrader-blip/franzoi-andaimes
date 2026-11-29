@@ -30,14 +30,17 @@ function connectedGroups(){
  }
  return groups;
 }
+function connectedLength(group){
+ const module=widthAt(group[0]), size=Number(module);
+ if(!size||!group.every(i=>widthAt(i)===module))return '';
+ return ((2*group.length-1)*size).toLocaleString('pt-BR',{minimumFractionDigits:size===1?0:2})+' m';
+}
 function connectedDimensions(group){
  const heights=group.map(heightAt), widthsGroup=group.map(widthAt);
  const sameHeight=heights.every(h=>h&&+h===+heights[0]);
  const height=sameHeight?meter(heights[0]):heights.every(h=>!h)?'a definir':heights.map(meter).join(' / ');
  const width=widthsGroup.every(w=>w===widthsGroup[0])?widths[widthsGroup[0]]:widthsGroup.map(w=>widths[w]).join(' / ');
- const sameWidth=widthsGroup.every(w=>w===widthsGroup[0]);
- const moduleSize=Number(widthsGroup[0]);
- const length=sameWidth&&moduleSize?((2*group.length-1)*moduleSize).toLocaleString('pt-BR',{minimumFractionDigits:moduleSize===1?0:2})+' m':'a confirmar';
+ const length=connectedLength(group)||'a confirmar';
  return 'Altura: '+height+' · Comprimento: '+length+' · Largura: '+width;
 }
 const pairText = i => 'Torres '+(i+1)+' e '+(i+2);
@@ -159,7 +162,7 @@ function visual(target){
   if(assigned(data,'guarda',i))parts.push('Guarda-corpo');
   return parts.join(' · ');
  };
- window.renderQuoteTower(root,{count:+data.torres,height:heightAt,width:i=>widths[widthAt(i)],items:labels,choices:data.acessorios,assignments:data.atribuicoes,groups:connectedGroups(),groupDimensions:connectedDimensions,groupPlatforms,linkPlatforms,details,linkNote});
+ window.renderQuoteTower(root,{count:+data.torres,height:heightAt,width:i=>widths[widthAt(i)],items:labels,choices:data.acessorios,assignments:data.atribuicoes,groups:connectedGroups(),groupDimensions:connectedDimensions,groupLength:connectedLength,groupPlatforms,linkPlatforms,details,linkNote});
 
 }
 function review(){

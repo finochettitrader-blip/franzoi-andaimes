@@ -1,16 +1,37 @@
 'use strict';
 const svgNS='http://www.w3.org/2000/svg';
-function towerSvg(h,w,opts,maxHeight){
+const towerScale=h=>Math.min(40,182/h);
+const towerTop=(h,max)=>256-h*towerScale(max);
+const towerLabel=h=>h+' m';
+function measureSvg(root,x1,y1,x2,y2,label,kind){
+ const add=(tag,attrs,text)=>{const node=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));if(text)node.textContent=text;root.append(node);};
+ const color='#a22e07';
+ const stroke={stroke:color,'stroke-width':1.4,'stroke-linecap':'round'};
+ const vertical=kind==='height';
+ const span=vertical?y2-y1:x2-x1;
+ add('line',{x1,y1,x2,y2,...stroke,'data-measure':kind});
+ const guide=(a,b,c,d)=>add('line',{x1:a,y1:b,x2:c,y2:d,...stroke,'stroke-dasharray':'2 3',opacity:.75});
+ const x=(x1+x2)/2,y=(y1+y2)/2;
+ if(vertical){guide(x1-4,y1,x1+10,y1);guide(x2-4,y2,x2+10,y2);}
+ else{guide(x1,y1-3,x1,y1+9);guide(x2,y2-3,x2,y2+9);}
+ if(span>=12){
+  const a=vertical?[[x1-3,y1+5],[x1,y1],[x1+3,y1+5]]:[[x1+5,y1-3],[x1,y1],[x1+5,y1+3]];
+  const b=vertical?[[x2-3,y2-5],[x2,y2],[x2+3,y2-5]]:[[x2-5,y2-3],[x2,y2],[x2-5,y2+3]];
+  for(const pts of [a,b])add('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',...stroke});
+ }
+ add('text',{x:vertical?x-6:x,y:vertical?y+4:y-6,'text-anchor':vertical?'end':'middle','font-size':14,'font-weight':750,fill:color,stroke:'#fff','stroke-width':3,'paint-order':'stroke', 'data-measure-label':kind},label);
+}
+function towerSvg(h,w,opts,maxHeight,showHeight=true){
  const svg=document.createElementNS(svgNS,'svg');
  const put=(tag,attrs)=>{const e=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));svg.append(e);return e;};
  const edge=(x1,y1,x2,y2,stroke='#4d5956',size=3)=>put('line',{x1,y1,x2,y2,stroke,'stroke-width':size,'stroke-linecap':'round'});
  const slab=(pts,fill,stroke)=>put('polygon',{points:pts.map(p=>p.join(',')).join(' '),fill,stroke,'stroke-width':1.5});
  const W=w==='1,50 m'?60:40, left=57-W/2, right=57+W/2, dx=W*.32, dy=-12, foot=256;
- const scale=Math.min(40,182/maxHeight), top=foot-h*scale;
+ const scale=towerScale(maxHeight), top=towerTop(h,maxHeight);
  const corner=(y)=>[[left,y],[right,y],[right+dx,y+dy],[left+dx,y+dy]];
  const level=(y,color,width=2.3)=>{const c=corner(y);for(let i=0;i<4;i++)edge(...c[i],...c[(i+1)%4],color,width);};
- const description=h+' m de altura e '+w+' de largura; '+(opts.base?'base ajustável':opts.wheels?'rodas':'sem rodas nem base ajustável representadas')+(opts.deck?', com plataforma no topo':'')+(opts.rail?', com guarda-corpo':'');
- for(const [k,v] of Object.entries({viewBox:'0 0 138 286',role:'img','aria-label':description,'data-height':h,'data-platform':opts.deck,'data-guardrail':opts.rail,'data-foot':opts.base?'base':opts.wheels?'wheels':'standard'}))svg.setAttribute(k,v);
+ const description=h+' m de altura e '+w+' de largura; '+(opts.base?'base ajustável':opts.wheels?'rodas':'sem rodas nem base ajustável representadas')+(opts.deck?', com plataforma no topo':'')+(opts.rail?', com guarda-corpo acima da altura indicada':'');
+ for(const [k,v] of Object.entries({viewBox:showHeight?'-40 0 178 286':'0 0 138 286',role:'img','aria-label':description,'data-height':h,'data-platform':opts.deck,'data-guardrail':opts.rail,'data-foot':opts.base?'base':opts.wheels?'wheels':'standard'}))svg.setAttribute(k,v);
  put('ellipse',{cx:66,cy:273,rx:50,ry:5,fill:'#dfe5e0'});
  const base=corner(foot), upper=corner(top);
  for(let i=2;i<4;i++)edge(...base[i],...upper[i],'#909997',2.5);
@@ -30,17 +51,18 @@ function towerSvg(h,w,opts,maxHeight){
    edge(x,y,x,y+7,'#47534e',3);put('circle',{cx:x+1,cy:y+10,r:4.5,fill:'#343d39',stroke:'#77847e','stroke-width':1});put('circle',{cx:x+1,cy:y+10,r:1.1,fill:'#aeb8af'});
   }else edge(x-3,y+2,x+3,y+2,'#53605b',2);
  }
+ if(showHeight)measureSvg(svg,left-13,top,left-13,foot,towerLabel(h),'height');
  return svg;
 }
 // Illustrative composition only, not an installation drawing.
 function joinedSvg(group, config, maxHeight, optionsFor){
  const svg=document.createElementNS(svgNS,'svg');
  const create=(tag,attrs,value)=>{const el=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(value)el.textContent=value;return el;};
- const dx=133, width=138+dx*(group.length-1);
- for(const [k,v] of Object.entries({viewBox:'0 0 '+width+' 286',width,height:286,role:'img',class:'tower-joined-image','aria-label':'Ilustração de torres interligadas por plataformas','data-towers':group.length}))svg.setAttribute(k,v);
- if(group.length>2)svg.style.minWidth=(75*group.length)+'px';
+ const dx=133, artWidth=138+dx*(group.length-1), width=artWidth+42;
+ for(const [k,v] of Object.entries({viewBox:'-42 0 '+width+' 286',width,height:286,role:'img',class:'tower-joined-image','aria-label':'Ilustração de torres interligadas por plataformas','data-towers':group.length}))svg.setAttribute(k,v);
+ if(group.length>2)svg.style.minWidth=(83*group.length)+'px';
  const h=i=>Number(config.height(i))||0;
- const scale=Math.min(40,182/maxHeight);
+ const scale=towerScale(maxHeight);
  const profile=i=>{const w=config.width(i)==='1,50 m'?60:40;return{left:57-w/2,right:57+w/2,depth:w*.32};};
  for(const [j,i] of group.entries()){
   if(j===0)continue;
@@ -57,7 +79,7 @@ function joinedSvg(group, config, maxHeight, optionsFor){
  for(const [j,i] of group.entries()){
   const x=j*dx;
   if(h(i)){
-   const tower=towerSvg(h(i),config.width(i),optionsFor(i),maxHeight);
+   const tower=towerSvg(h(i),config.width(i),optionsFor(i),maxHeight,false);
    for(const [k,v] of Object.entries({x,y:0,width:138,height:286,'aria-hidden':true}))tower.setAttribute(k,v);
    svg.append(tower);
   }else{
@@ -65,6 +87,18 @@ function joinedSvg(group, config, maxHeight, optionsFor){
    svg.append(create('text',{x:x+58,y:178,'text-anchor':'middle','font-size':11,fill:'#424b45'},'Altura a definir'));
   }
   svg.append(create('text',{x:x+60,y:18,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#252522'},'Torre '+(i+1)));
+ }
+ const equalHeight=h(group[0])>0&&group.every(i=>h(i)===h(group[0]));
+ for(const [j,i] of group.entries()){
+  if(!h(i)||equalHeight&&j>0)continue;
+  const left=j*dx+profile(i).left-14;
+  measureSvg(svg,left,towerTop(h(i),maxHeight),left,256,towerLabel(h(i)),'height');
+ }
+ const length=config.groupLength(group);
+ if(length){
+  const upper=Math.min(...group.map(i=>h(i)?towerTop(h(i),maxHeight)-(optionsFor(i).rail?31:12):95));
+  const y=Math.max(36,upper-14), last=profile(group.at(-1));
+  measureSvg(svg,profile(group[0]).left,y,(group.length-1)*dx+last.right+last.depth,y,length,'length');
  }
  return svg;
 }
@@ -104,6 +138,7 @@ window.renderQuoteTower=function(root,config){
   list.append(item);
  }
  if(groups.some(g=>g.length>1))card.append(el('p','tower-note',config.linkNote));
+ if(Array.from({length:config.count},(_,i)=>assigned('guarda',i)&&Number(config.height(i))>0).some(Boolean))card.append(el('p','tower-note','A altura indicada não inclui o guarda-corpo.'));
  const pending=Object.values(config.choices).includes('avaliar');
  card.append(el('p','tower-note','Simulação baseada no modelo do catálogo. Não é foto da montagem nem projeto técnico. Omitir um acessório no pedido não significa que ele seja dispensável na obra.'+(pending?' Acessórios a confirmar não aparecem montados.':'')+(dual?' Bases e rodas não são exibidas juntas no mesmo apoio.':'')));
  const ref=el('details','tower-reference'), sum=el('summary',null,'Ver foto original do catálogo (outra configuração)'), photo=el('img');photo.src='/assets/equipment-preview/01.png';photo.alt='Foto do andaime tubular no catálogo Franzói Andaimes';photo.width=118;photo.height=160;ref.append(sum,photo);card.append(ref);
