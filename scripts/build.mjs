@@ -43,6 +43,53 @@ const brand = c => `<span class="catalog-brand"><img src="assets/franzoi-logo-ho
 const illustration = (c, lazy = false) => `<div class="approved-brand-art"><img src="assets/franzoi-logo-horizontal-aprovada.png" width="1938" height="811" alt="${escape(c.name)}" ${lazy ? 'loading="lazy" decoding="async"' : 'fetchpriority="high"'}></div>`;
 
 
+// Comunicado temporário apenas na página inicial; 03:00 UTC equivale a 00:00 em Brasília.
+const holidayNotice = (contact, hasPhone) => `
+    <section id="ferias-coletivas" aria-labelledby="ferias-coletivas-titulo" hidden>
+      <div class="container">
+        <h2 id="ferias-coletivas-titulo">Comunicado de férias coletivas</h2>
+        <p>Informamos aos nossos clientes e parceiros nosso horário especial de final de ano.</p>
+        <dl class="ferias-datas">
+          <div><dt>14/12/2026</dt><dd>Último dia de atendimento normal.</dd></div>
+          <div><dt>15 a 18/12/2026</dt><dd>Férias coletivas a partir de 15/12. Plantão com equipe reduzida e galpão fechado.</dd></div>
+          <div><dt>19/12/2026 a 03/01/2027</dt><dd>Férias coletivas, sem plantão.</dd></div>
+          <div><dt>04/01/2027</dt><dd>Retorno às atividades normais.</dd></div>
+        </dl>
+        <p>Antecipe suas locações e programe sua obra!</p>
+        ${hasPhone ? `<a class="button button-orange" href="${contact}" ${external}>Fale conosco pelo WhatsApp ${icon('diagonal')}</a>` : ''}
+        <p class="ferias-votos"><strong>Boas festas e um próspero 2027!</strong> Agradecemos a confiança e a parceria durante todo o ano.</p>
+      </div>
+    </section>
+    <script>
+      (() => {
+        const notice = document.getElementById('ferias-coletivas');
+        const expiresAt = Date.parse('2027-01-04T00:00:00-03:00');
+        let timer;
+        const sync = () => {
+          clearTimeout(timer);
+          const remaining = expiresAt - Date.now();
+          notice.hidden = remaining <= 0;
+          if (remaining > 0) timer = setTimeout(sync, Math.min(remaining, 86400000));
+        };
+        sync();
+        window.addEventListener('pageshow', sync);
+        document.addEventListener('visibilitychange', sync);
+      })();
+    </script>`;
+const holidayStyles = `<style>
+    #ferias-coletivas{background:var(--graphite);color:var(--white);border-block-end:3px solid var(--orange);padding-block:clamp(1.25rem,4vw,2.5rem)}
+    #ferias-coletivas[hidden]{display:none}
+    #ferias-coletivas h2{color:var(--orange);font-size:clamp(1.8rem,4vw,3rem);margin-block-end:.375rem}
+    #ferias-coletivas .ferias-datas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:1.25rem 0}
+    #ferias-coletivas .ferias-datas div{border-inline-start:2px solid var(--orange);padding-inline-start:.7rem}
+    #ferias-coletivas dt{color:var(--orange);font-weight:700}
+    #ferias-coletivas dd{margin:0}
+    #ferias-coletivas .button{margin-block:.6rem}
+    #ferias-coletivas .ferias-votos{margin-block-start:.4rem}
+    @media(max-width:900px){#ferias-coletivas .ferias-datas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:470px){#ferias-coletivas .ferias-datas{grid-template-columns:1fr;gap:.65rem}}
+  </style>`;
+
 export function render(c, { socialExists = false, year = new Date().getFullYear(), publicationAuthorized = false, page = 'home', category = 'andaimes-acessorios' } = {}) {
   const portfolio = page === 'equipment';
   const categoryPath = id => id === 'andaimes-acessorios' ? 'equipamentos/' : `equipamentos/${id}/`;
@@ -100,7 +147,7 @@ export function render(c, { socialExists = false, year = new Date().getFullYear(
   <link rel="icon" type="image/png" href="assets/favicon-trabalhador-96.png" sizes="96x96">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon-trabalhador.png" sizes="180x180">
   <link rel="preload" href="assets/fonts/barlow-condensed-bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="styles.css"><script src="app.js" defer></script>
+  <link rel="stylesheet" href="styles.css"><script src="app.js" defer></script>${portfolio ? '' : '\n  ' + holidayStyles}
 </head>
 <body${portfolio ? ' data-page="equipment"' : ' data-page="home"'}${hasPhone ? ' class="has-whatsapp"' : ''}>
   <a class="skip-link" href="#conteudo">${escape(c.labels.skip)}</a>
@@ -111,7 +158,7 @@ export function render(c, { socialExists = false, year = new Date().getFullYear(
     <button class="menu-toggle" aria-expanded="false" aria-controls="menu-principal" aria-label="${escape(c.labels.menuOpen)}" data-open-label="${escape(c.labels.menuOpen)}" data-close-label="${escape(c.labels.menuClose)}" hidden><span></span><span></span></button>
   </div></header>
   <main id="conteudo">
-    ${portfolio ? portfolioContent : `
+    ${portfolio ? portfolioContent : `${holidayNotice(mainContact, hasPhone)}
     <section class="hero" id="inicio"><div class="container">
       <div class="hero-grid"><div class="hero-copy"><p class="eyebrow"><span class="label-line" aria-hidden="true"></span>${escape(c.name)}</p><h1>${heroTitle(c.hero.title)}</h1><p class="hero-description">${inject(c.hero.description)}</p><div class="hero-buttons"><a class="button button-dark" href="${mainContact}" ${external}>${escape(contactLabel)}${icon('diagonal')}</a><a class="text-link" href="#equipamentos">${escape(c.labels.equipment)}${icon('down')}</a></div></div>${heroArt}</div>
       <div class="hero-bottom"><span>${escape(c.hero.eyebrow)}</span><a href="#equipamentos">${escape(c.hero.bottomLink)}${icon('down')}</a></div>
