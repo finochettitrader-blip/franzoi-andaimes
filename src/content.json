@@ -346,6 +346,20 @@
       "category": "andaimes-acessorios"
     },
     {
+      "id": "escada-extensivel",
+      "name": "Escada extensível",
+      "mobileOrder": 18,
+      "description": "Escada de apoio extensível para acesso a pontos elevados em obras e serviços de manutenção. Consulte a disponibilidade e as medidas para locação.",
+      "image": {
+        "src": "assets/equipment-preview/escada-extensivel.webp",
+        "alt": "Escada extensível vermelha, com degraus metálicos, vista inteira",
+        "width": 1024,
+        "height": 1024
+      },
+      "enabled": true,
+      "category": "maquinas-equipamentos"
+    },
+    {
       "id": "venda-de-andaimes",
       "name": "Venda de andaimes",
       "description": "Converse com a equipe sobre as opções de andaimes para venda.",

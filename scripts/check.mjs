@@ -40,7 +40,7 @@ assert(html.includes('Ver todos os equipamentos'));
 assert(html.includes('href="/equipamentos/"'));
 assert(html.includes('href="/equipamentos/todos/">Ver todos os equipamentos'));
 assert(equipmentHtml.includes('href="/"'));
-assert.equal((equipmentHtml.match(/class="equipment-row"/g) || []).length, 17);
+assert.equal((equipmentHtml.match(/class="equipment-row"/g) || []).length, 18);
 assert.equal((equipmentHtml.match(/class="equipment-category-anchor"/g) || []).length, 4);
 for(const group of c.equipmentGroups) assert(equipmentHtml.includes('id="' + group.id + '"'));
 for(const item of c.equipment.filter(e => e.enabled)) {
@@ -141,5 +141,20 @@ for (const [route, markup] of pages) {
  if (card) {
   assert(card[0].includes('Balancim individual'));
   assert(card[0].includes('/assets/equipment-preview/balancim-individual.webp'));
+ }
+}
+
+
+const ladder = c.equipment.find(item => item.id === 'escada-extensivel');
+assert.equal(ladder?.category, 'maquinas-equipamentos');
+assert.equal(ladder?.image.width, ladder?.image.height);
+for (const [route, markup] of pages) {
+ const cards = cardsFor(markup).filter(([, id]) => id === ladder.id);
+ const expected = ['/equipamentos/todos/', '/equipamentos/maquinas-equipamentos/'].includes(route);
+ assert.equal(cards.length, Number(expected));
+ if (expected) {
+  assert(cards[0][0].includes(ladder.name));
+  assert(cards[0][0].includes('src="/' + ladder.image.src + '"'));
+  assert(cards[0][0].includes('alt="' + ladder.image.alt + '"'));
  }
 }
