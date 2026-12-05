@@ -40,7 +40,7 @@ assert(html.includes('Ver todos os equipamentos'));
 assert(html.includes('href="/equipamentos/"'));
 assert(html.includes('href="/equipamentos/todos/">Ver todos os equipamentos'));
 assert(equipmentHtml.includes('href="/"'));
-assert.equal((equipmentHtml.match(/class="equipment-row"/g) || []).length, 18);
+assert.equal((equipmentHtml.match(/class="equipment-row"/g) || []).length, 19);
 assert.equal((equipmentHtml.match(/class="equipment-category-anchor"/g) || []).length, 4);
 for(const group of c.equipmentGroups) assert(equipmentHtml.includes('id="' + group.id + '"'));
 for(const item of c.equipment.filter(e => e.enabled)) {
@@ -156,5 +156,21 @@ for (const [route, markup] of pages) {
   assert(cards[0][0].includes(ladder.name));
   assert(cards[0][0].includes('src="/' + ladder.image.src + '"'));
   assert(cards[0][0].includes('alt="' + ladder.image.alt + '"'));
+ }
+}
+
+
+const tieRod = c.equipment.find(item => item.id === 'agulha-tirante-com-porca');
+assert.equal(tieRod?.category, 'escoramento');
+assert.equal(tieRod?.name, 'Agulha tirante com porca');
+assert.equal(tieRod?.image.width, tieRod?.image.height);
+for (const [route, markup] of pages) {
+ const cards = cardsFor(markup).filter(([, id]) => id === tieRod.id);
+ const expected = ['/equipamentos/todos/', '/equipamentos/escoramento/'].includes(route);
+ assert.equal(cards.length, Number(expected));
+ if (expected) {
+  assert(cards[0][0].includes(tieRod.name));
+  assert(cards[0][0].includes('src="/' + tieRod.image.src + '"'));
+  assert(cards[0][0].includes('alt="' + tieRod.image.alt + '"'));
  }
 }

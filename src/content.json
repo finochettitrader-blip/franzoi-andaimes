@@ -360,6 +360,20 @@
       "category": "maquinas-equipamentos"
     },
     {
+      "id": "agulha-tirante-com-porca",
+      "name": "Agulha tirante com porca",
+      "mobileOrder": 19,
+      "description": "Tirante roscado com porca para travamento de fôrmas na concretagem de pilares, vigas e paredes. Consulte as medidas e a disponibilidade para locação.",
+      "image": {
+        "src": "assets/equipment-preview/agulha-tirante-com-porca.webp",
+        "alt": "Três agulhas tirantes metálicas com porcas e chapas quadradas",
+        "width": 1024,
+        "height": 1024
+      },
+      "enabled": true,
+      "category": "escoramento"
+    },
+    {
       "id": "venda-de-andaimes",
       "name": "Venda de andaimes",
       "description": "Converse com a equipe sobre as opções de andaimes para venda.",
