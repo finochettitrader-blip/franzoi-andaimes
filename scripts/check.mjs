@@ -49,6 +49,36 @@ for(const item of c.equipment.filter(e => e.enabled)) {
 }
 const quoteItems = ['bases-ajustaveis', 'rodizios-para-andaime-tubular', 'andaime-fachadeiro'];
 const cardsFor = markup => [...markup.matchAll(/<article class="equipment-row" id="([^"]+)"[^>]*>[\s\S]*?<\/article>/g)];
+if (validPhone(c.whatsapp)) {
+ const route = '/equipamentos/cotacao-guincho/';
+ for (const [page, markup] of pages) {
+  const expected = ['/equipamentos/todos/', '/equipamentos/maquinas-equipamentos/'].includes(page);
+  const card = cardsFor(markup).find(([, id]) => id === 'guincho-de-coluna');
+  assert.equal(Boolean(card), expected, page);
+  if (!card) continue;
+  const links = card[0].match(/<a\b[^>]*>[\s\S]*?<\/a>/g) || [];
+  assert.equal(links.length, 2);
+  for (const link of links) assert(link.includes('href="' + route + '"'), page);
+  assert(links[0].includes('src="/assets/equipment-preview/09.png"'));
+  assert(links[0].includes('Toque na foto para fazer um orçamento</span>'));
+  assert(links[1].includes('Solicitar orçamento'));
+ }
+ const quote = await readFile(path.join(root, 'dist', route, 'index.html'), 'utf8');
+ assert.match(quote, /<form\b[^>]*id="wizard"/);
+ assert.match(quote, /\b200\s*kg\b/i);
+ assert.match(quote, /<script\b[^>]*src="\/assets\/cotacao\/[^"]+\.js"/);
+ assert.doesNotMatch(quote, /<(?:select|input)\b[^>]*name="(?:modelo|capacidade)"/);
+ const choices = quote.match(/<input\b[^>]*name="acessorios"[^>]*>/g) || [];
+ assert.deepEqual(choices.map(input => {
+  assert(input.includes('type="checkbox"'));
+  assert.doesNotMatch(input, /\brequired\b/);
+  return input.match(/value="([^"]+)"/)[1];
+ }).sort(), ['Balde de carga', 'Girica de içamento', 'Pedestal']);
+ for (const id of ['dias', 'cidade', 'bairro', 'whatsapp']) assert(quote.includes('id="' + id + '"'));
+ const send = quote.match(/<a\b[^>]*id="send-quote"[^>]*>/)[0];
+ assert.equal(send.match(/data-destination="([^"]+)"/)[1].replaceAll('&amp;', '&'), contactUrl(c));
+ for (const [, file] of quote.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)) await access(path.join(root, 'dist', file));
+}
 for (const [route, markup] of pages) {
  const additions = cardsFor(markup).filter(card => quoteItems.includes(card[1]));
  assert.deepEqual(additions.map(card => card[1]), ['/equipamentos/', '/equipamentos/todos/'].includes(route) ? quoteItems : []);
@@ -105,7 +135,7 @@ const invalid = structuredClone(c); invalid.whatsapp = 'telefone-inválido';
 assert.throws(() => render(invalid), /WhatsApp/);
 const notReviewed = structuredClone(c); notReviewed.preview = false;
 assert.throws(() => render(notReviewed), /Publicação bloqueada/);
-if (!process.argv.includes('--skip-syntax')) for (const file of ['dist/app.js','scripts/build.mjs','scripts/build-netlify.mjs','scripts/serve.mjs','scripts/check.mjs','scripts/check-production.mjs']) execFileSync(process.execPath, ['--check', path.join(root, file)]);
+if (!process.argv.includes('--skip-syntax')) for (const file of ['dist/app.js','dist/assets/cotacao/guincho.js','scripts/build.mjs','scripts/build-netlify.mjs','scripts/serve.mjs','scripts/check.mjs','scripts/check-production.mjs']) execFileSync(process.execPath, ['--check', path.join(root, file)]);
 console.log('OK: HTML semântico, âncoras, arquivos locais, mensagens WhatsApp, dados ausentes, alternativa Instagram, categorias ocultas, bloqueio de publicação e páginas do portfólio. Sintaxe pode ser executada separadamente com --skip-syntax.');
 
 for (const [route,markup] of pages) {

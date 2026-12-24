@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="__ROBOTS__">
+  <meta name="referrer" content="no-referrer">
+  <link rel="canonical" href="__CANONICAL__">
+  <meta name="description" content="Peça um orçamento de locação do guincho de coluna de 200 kg. Escolha balde de carga, girica de içamento e pedestal conforme sua necessidade.">
+  <title>Orçamento de guincho de coluna de 200 kg | Franzói Andaimes</title>
+  <link rel="icon" href="/assets/favicon-trabalhador-96.png">
+  <link rel="stylesheet" href="/assets/cotacao/style.css">
+  <script src="/assets/cotacao/guincho.js" defer></script>
+  <style>
+    .hoist { display:flex; align-items:center; justify-content:space-between; gap:12px }
+    .capacity { display:inline-block; font-size:.94rem; margin:0; color:#673017 }
+    .capacity strong { border-radius:6px; background:#ffe6d7; padding:4px 8px; display:inline-block }
+    .hoist-photo { position:relative; width:clamp(82px,19vw,140px); flex:none; border:8px solid white; box-shadow:0 0 0 1px var(--line); border-radius:12px }
+    .hoist-photo img { display:block; width:100%; height:auto }
+    .hoist-photo::after { content:""; position:absolute; top:0; left:0; width:82%; height:15%; background:white }
+    .choices { display:grid; gap:10px; margin:0 }
+    .choices label { gap:12px; padding:13px 14px; border-radius:10px }
+    .choices label:hover { border-color:var(--deep) }
+    .choices input[type=checkbox] { width:1.2em; height:1.2em }
+    .choices label:has(:focus-visible) { outline:2px solid var(--deep); outline-offset:3px }
+    #accessories { margin:0 }
+    #review dl { margin-top:0 }
+    @media(max-width:510px) {
+      header span { white-space:normal; text-align:center; line-height:1.2 }
+      .hoist h1 { font-size:clamp(1.6rem,7.6vw,1.9rem) }
+      .capacity { font-size:.86rem }
+      .buttons { flex-direction:column-reverse }
+      .buttons .primary,.buttons .secondary { width:100%; flex:auto }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <a href="/" aria-label="Franzói Andaimes — início"><img src="/assets/franzoi-logo-horizontal-aprovada.png" alt="Franzói Andaimes"></a>
+  <span>Locação de equipamentos</span>
+</header>
+<main>
+  <section id="quote" aria-labelledby="equipment">
+    <a class="return" href="/equipamentos/maquinas-equipamentos/#guincho-de-coluna">Voltar ao catálogo</a>
+    <div class="hoist">
+      <div>
+        <p class="kicker">PEDIDO DE ORÇAMENTO</p>
+        <h1 id="equipment">Guincho de coluna</h1>
+        <p class="capacity">Capacidade de carga <strong id="capacity">200 kg</strong></p>
+      </div>
+      <div class="hoist-photo"><img src="/assets/equipment-preview/09.png" width="213" height="201" alt="Guincho de coluna"></div>
+    </div>
+    <noscript><p>Ative o JavaScript para usar o formulário ou <a href="__CONTACT__">fale com a equipe pelo WhatsApp</a>.</p></noscript>
+    <div id="progress-wrap" hidden>
+      <p id="step-position" aria-live="polite"></p>
+      <progress id="progress" aria-label="Progresso do orçamento" max="3" value="1"></progress>
+    </div>
+    <form id="wizard" hidden novalidate>
+      <section data-step="Acessórios" aria-labelledby="question-1">
+        <h2 id="question-1" tabindex="-1">Quais acessórios deseja incluir?</h2>
+        <p class="hint" id="accessory-hint">Marque quantos quiser. Para alugar só o guincho, continue sem marcar nenhuma opção.</p>
+        <fieldset id="accessories" aria-labelledby="question-1" aria-describedby="accessory-hint">
+          <div class="choices">
+            <label><input type="checkbox" name="acessorios" value="Balde de carga">Balde de carga</label>
+            <label><input type="checkbox" name="acessorios" value="Girica de içamento">Girica de içamento</label>
+            <label><input type="checkbox" name="acessorios" value="Pedestal">Pedestal</label>
+          </div>
+        </fieldset>
+      </section>
+      <section data-step="Locação e entrega" hidden aria-labelledby="question-2">
+        <h2 id="question-2" tabindex="-1">Por quantos dias e onde será a entrega?</h2>
+        <label for="dias">Dias de locação</label>
+        <input id="dias" type="number" min="1" max="3650" step="1" inputmode="numeric" placeholder="Ex.: 7" required>
+        <div class="twocol">
+          <label for="cidade">Cidade<input id="cidade" type="text" maxlength="80" autocomplete="address-level2" placeholder="Ex.: Brusque" required></label>
+          <label for="bairro">Bairro<input id="bairro" type="text" maxlength="80" placeholder="Ex.: Centro" required></label>
+        </div>
+      </section>
+      <section data-step="Contato" hidden aria-labelledby="question-3">
+        <h2 id="question-3" tabindex="-1">Qual é o seu WhatsApp?</h2>
+        <p class="hint">Nossa equipe vai responder com o orçamento neste número.</p>
+        <label for="whatsapp">WhatsApp com DDD</label>
+        <input id="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" placeholder="(47) 9XXXX-XXXX" required>
+      </section>
+      <p id="error" role="alert" hidden></p>
+      <div class="buttons">
+        <button type="button" class="secondary" id="back">Voltar</button>
+        <button type="submit" class="primary" id="next">Continuar</button>
+      </div>
+    </form>
+    <section id="review" hidden aria-labelledby="review-title">
+      <h2 id="review-title" tabindex="-1">Revise seu pedido</h2>
+      <dl id="summary"></dl>
+      <p>Confira os dados e abra o WhatsApp. Toque em <strong>Enviar</strong> para solicitar o orçamento à Franzói Andaimes.</p>
+      <div class="buttons">
+        <button type="button" class="secondary" id="edit">Editar respostas</button>
+        <a class="primary" id="send-quote" data-destination="__CONTACT__" target="_blank" rel="noopener noreferrer">Abrir WhatsApp com o pedido</a>
+      </div>
+    </section>
+  </section>
+  <aside>O site não salva suas respostas. A equipe confirma a disponibilidade do guincho e dos acessórios pelo WhatsApp.</aside>
+</main>
+<footer>Franzói Andaimes • Você sempre bem equipado!</footer>
+</body>
+</html>
